@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spring-boot-depl
+  labels:
+    app: spring-boot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spring-boot
+  template:
+    metadata:
+      labels:
+        app: spring-boot
+    spec:
+      containers:
+        - name: spring-boot
+          image: isfandiyors/spring-boot-postgresql-k8s:1.0.1
+          ports:
+          - containerPort: 8080
+          env:
+            - name: POSTGRES_HOST
+              value: "postgres-svc"
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: POSTGRES_DB
+              value: "user_management_db"
+            - name: POSTGRES_USER
+              value: "user_management_user"
+            - name: POSTGRES_PASSWORD
+              value: "bDGIw8uytNLoXozb9YKhUfmO"
