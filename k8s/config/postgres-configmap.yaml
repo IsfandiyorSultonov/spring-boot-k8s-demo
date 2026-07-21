@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-management-db-configmap
+data:
+  POSTGRES_HOST: 'postgres-svc'
+  POSTGRES_PORT: '5432'
+  POSTGRES_DB: 'user_management_db'
+  POSTGRES_USER: 'user_management_user'
+  POSTGRES_PASSWORD: 'bDGIw8uytNLoXozb9YKhUfmO'

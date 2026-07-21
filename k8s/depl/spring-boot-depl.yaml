@@ -19,14 +19,17 @@ spec:
           image: isfandiyors/spring-boot-postgresql-k8s:1.0.1
           ports:
           - containerPort: 8080
-          env:
-            - name: POSTGRES_HOST
-              value: "postgres-svc"
-            - name: POSTGRES_PORT
-              value: "5432"
-            - name: POSTGRES_DB
-              value: "user_management_db"
-            - name: POSTGRES_USER
-              value: "user_management_user"
-            - name: POSTGRES_PASSWORD
-              value: "bDGIw8uytNLoXozb9YKhUfmO"
+          envFrom:
+            - configMapRef:
+                name: user-management-db-configmap
+#          env:
+#            - name: POSTGRES_HOST
+#              value: "postgres-svc"
+#            - name: POSTGRES_PORT
+#              value: "5432"
+#            - name: POSTGRES_DB
+#              value: "user_management_db"
+#            - name: POSTGRES_USER
+#              value: "user_management_user"
+#            - name: POSTGRES_PASSWORD
+#              value: "bDGIw8uytNLoXozb9YKhUfmO"

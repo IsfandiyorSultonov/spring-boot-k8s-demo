@@ -75,3 +75,8 @@ Unit tests must follow `~/.claude/rules/unit-tests.md` (flat test classes, given
 
 - Spring Boot 4's modular starters split what used to be `spring-boot-starter-web`/`-test` into finer-grained artifacts (e.g. `spring-boot-starter-webmvc`, `spring-boot-starter-webmvc-test`, `spring-boot-starter-data-jpa-test`). Check `./mvnw dependency:tree` before assuming a class lives in its pre-4.x package.
 - MapStruct + Lombok both run as annotation processors; the `maven-compiler-plugin` config in `pom.xml` wires `lombok`, `mapstruct-processor`, and `lombok-mapstruct-binding` explicitly so both process correctly together.
+
+## Docker / Kubernetes
+
+- `Dockerfile` copies a pre-built jar (`target/spring-boot-k8s-demo-0.0.1-SNAPSHOT.jar`) — run `./mvnw clean package` before `docker build`, the image build does not compile the app itself.
+- `k8s/` holds the Kubernetes manifests for deploying this app and its Postgres instance: `k8s/config` (ConfigMap for DB env vars), `k8s/depl` (app Deployment), `k8s/statefulset` (Postgres StatefulSet), `k8s/svc` (Services for both). These are deployment artifacts, not part of the app build — only touch them when the task is specifically about the k8s deployment.
