@@ -13,6 +13,7 @@ import uz.learn.k8s.exception.UserNotFoundException;
 import uz.learn.k8s.mapper.UserMapper;
 import uz.learn.k8s.model.UserEntity;
 import uz.learn.k8s.repository.UserRepository;
+import uz.learn.k8s.service.DeletedUserService;
 import uz.learn.k8s.service.UserService;
 
 @Service
@@ -23,6 +24,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final DeletedUserService deletedUserService;
 
     @Override
     @Transactional
@@ -63,6 +65,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void delete(UUID id) {
         UserEntity user = findUserOrThrow(id);
+        deletedUserService.archive(user);
         userRepository.delete(user);
         log.info("User deleted: id={}", id);
     }

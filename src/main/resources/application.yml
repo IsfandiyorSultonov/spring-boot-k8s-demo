@@ -7,12 +7,30 @@ spring:
     username: ${POSTGRES_USER:postgres}
     password: ${POSTGRES_PASSWORD:changeme}
   jpa:
+    # false (not the Spring Boot default of true) so every @Transactional method gets its own
+    # Hibernate Session/EntityManager boundary - required for the L1-vs-L2 cache sandbox below to
+    # show real cross-session behavior instead of one shared request-scoped session hiding it.
+    # Also removes Spring Boot's own "open-in-view enabled by default" startup warning.
+    open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: true
     properties:
       hibernate:
         format_sql: true
+        generate_statistics: true
+        # Hibernate L1/L2/query cache sandbox (uz.learn.k8s.demo.caching) - L1 (session) cache
+        # needs no config, it's always on. L2 + query cache below use JCache (JSR-107) with
+        # Caffeine as the in-process provider - see docs/hibernate-caching-interview-prep.md.
+        cache:
+          use_second_level_cache: true
+          use_query_cache: true
+          region:
+            factory_class: jcache
+        javax:
+          cache:
+            provider: com.github.benmanes.caffeine.jcache.spi.CaffeineCachingProvider
+            missing_cache_strategy: create
   mvc:
     problemdetails:
       enabled: true

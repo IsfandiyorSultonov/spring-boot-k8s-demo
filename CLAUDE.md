@@ -28,13 +28,20 @@ Spring Boot 4.1.0 REST API on Java 25, providing CRUD operations for a `User` re
 docker compose up -d
 ```
 
-`SpringBootK8sDemoApplicationTests` and `TestSpringBootK8sDemoApplication` boot a real Postgres via Testcontainers (`TestcontainersConfiguration`) — Docker must be running for `./mvnw verify`/`./mvnw test` to pass fully. The `UserServiceImplTest`, `UserMapperTest`, and `UserControllerTest` are pure/slice tests and don't need Docker.
+`SpringBootK8sDemoApplicationTests`, `UserDeletionIntegrationTest`, and `TestSpringBootK8sDemoApplication` boot a real Postgres via Testcontainers (`TestcontainersConfiguration`) — Docker must be running for `./mvnw verify`/`./mvnw test` to pass fully. The `UserServiceImplTest`, `UserMapperTest`, and `UserControllerTest` are pure/slice tests and don't need Docker.
 
 Swagger UI is at `http://localhost:8080/swagger-ui.html` once the app is running.
 
 ## Local development
 
 `docker-compose.yaml` starts a local PostgreSQL 17 instance. Credentials come from `.env` (git-ignored; defaults: `postgres`/`changeme`). `application.yml` reads the same `POSTGRES_*` env vars, defaulting to those same values, so `docker compose up -d` + `./mvnw spring-boot:run` works out of the box with no extra config.
+
+## Database schema
+
+- **Flyway owns the schema.** Every table is created and changed only through migrations in `src/main/resources/db/migration/`. Hibernate runs with `ddl-auto: validate`, so it never changes the schema; a mismatch between an entity and the migrations fails startup.
+- **Migration file naming:** `VyyyyMMdd_HHmm__change_name.sql` (e.g. `V20261018_1431__create_deleted_users.sql`). The double underscore before the description is required by Flyway; a single `_` inside the version reads as a dot (`20261018.1431`).
+- Never edit a migration that has already been applied — add a new one. Match column types to what Hibernate expects (`UUID`, `VARCHAR(255)`, `TIMESTAMP(6) WITH TIME ZONE` for `Instant`).
+- **Deleted users are archived:** `UserServiceImpl.delete` calls `DeletedUserService.archive` (copies the row into `deleted_users`, keyed by the original user id, `deleted_at` set by JPA auditing) and then hard-deletes from `users`, in one transaction.
 
 ## Architecture
 
@@ -52,6 +59,8 @@ mapper/       MapStruct mappers (entity <-> DTO), componentModel = "spring"
 exception/    Domain exceptions (extend BusinessException) + GlobalExceptionHandler
 config/       @Configuration classes (OpenApiConfig, JpaConfig)
 ```
+
+Flyway migrations live outside the Java packages, in `src/main/resources/db/migration/` (see Database schema above).
 
 Key conventions enforced in this codebase (see `~/.claude/rules/*.md` for the full rationale):
 
@@ -80,3 +89,18 @@ Unit tests must follow `~/.claude/rules/unit-tests.md` (flat test classes, given
 
 - `Dockerfile` copies a pre-built jar (`target/spring-boot-k8s-demo-0.0.1-SNAPSHOT.jar`) — run `./mvnw clean package` before `docker build`, the image build does not compile the app itself.
 - `k8s/` holds the Kubernetes manifests for deploying this app and its Postgres instance: `k8s/config` (ConfigMap for DB env vars), `k8s/depl` (app Deployment), `k8s/statefulset` (Postgres StatefulSet), `k8s/svc` (Services for both). These are deployment artifacts, not part of the app build — only touch them when the task is specifically about the k8s deployment.
+- `k8s/plan.md` tracks known gaps in those manifests (password in a ConfigMap instead of a Secret, duplicated credentials between the ConfigMap and the StatefulSet, no resource requests/limits, no liveness/readiness probes) and a prioritized order for fixing them. Read it before changing anything under `k8s/` so you don't redo or contradict that analysis.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues on `IsfandiyorSultonov/spring-boot-k8s-demo` (via the `gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Uses the default triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

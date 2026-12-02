@@ -16,6 +16,7 @@ import uz.learn.k8s.exception.UserNotFoundException;
 import uz.learn.k8s.mapper.UserMapper;
 import uz.learn.k8s.model.UserEntity;
 import uz.learn.k8s.repository.UserRepository;
+import uz.learn.k8s.service.DeletedUserService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -36,6 +37,9 @@ class UserServiceImplTest {
 
     @Mock
     private UserMapper userMapper;
+
+    @Mock
+    private DeletedUserService deletedUserService;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -198,7 +202,7 @@ class UserServiceImplTest {
     }
 
     @Test
-    @DisplayName("delete throws UserNotFoundException and never deletes when no user matches the id")
+    @DisplayName("delete throws UserNotFoundException and neither archives nor deletes when no user matches the id")
     void shouldThrowUserNotFoundException_whenDeletingNonExistentUser() {
         // given
         given(userRepository.findById(UNKNOWN_ID)).willReturn(Optional.empty());
@@ -208,6 +212,7 @@ class UserServiceImplTest {
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessageContaining(UNKNOWN_ID.toString());
         then(userRepository).should(never()).delete(any());
+        then(deletedUserService).should(never()).archive(any());
     }
 
     private UserEntity buildUser(UUID id, String name, String email) {

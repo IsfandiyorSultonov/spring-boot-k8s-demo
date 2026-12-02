@@ -29,11 +29,35 @@
 	<properties>
 		<java.version>25</java.version>
 		<mapstruct.version>1.6.3</mapstruct.version>
+		<!-- must match the Hibernate ORM version Spring Boot 4.1.0 manages (see ./mvnw dependency:tree) -->
+		<hibernate-jcache.version>7.4.1.Final</hibernate-jcache.version>
+		<caffeine-jcache.version>3.2.0</caffeine-jcache.version>
 	</properties>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<!-- Hibernate L2/query cache sandbox (uz.learn.k8s.demo.caching) - JCache (JSR-107) region
+		     factory + Caffeine as the in-process JCache provider. Safe to remove together with
+		     that package if the sandbox is deleted. -->
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-jcache</artifactId>
+			<version>${hibernate-jcache.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.github.ben-manes.caffeine</groupId>
+			<artifactId>jcache</artifactId>
+			<version>${caffeine-jcache.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
